@@ -314,6 +314,20 @@ class AdventPlugin(Takeover, PluginBase):
             return None
         return super().announce_window(now)
 
+    def _grid_tile_rows(self, elapsed: int) -> list[str]:
+        """Raw tile strings for the 3 grid rows (no padding). Green = past, red = remaining."""
+        row_counts = [8, 7, 8]
+        rows = []
+        day = 0
+        for count in row_counts:
+            row = "".join(
+                COLORS["green"] if day + i < elapsed else COLORS["red"]
+                for i in range(count)
+            )
+            rows.append(row)
+            day += count
+        return rows
+
     def compute(self, today: date) -> dict[str, Any]:
         if today.month == 12 and 1 <= today.day <= 25:
             christmas = date(today.year, 12, 25)
@@ -325,12 +339,17 @@ class AdventPlugin(Takeover, PluginBase):
                 message = "IT'S CHRISTMAS EVE"
             else:
                 message = ""
+            elapsed = 25 - days
+            grid = self._grid_tile_rows(elapsed)
             return {
                 "is_active": "true",
                 "is_christmas": "true" if is_christmas else "false",
                 "days": str(days),
                 "message": message,
                 "confetti": random_confetti(CONFETTI_TILES, CHRISTMAS_PALETTE),
+                "grid_row1": grid[0],
+                "grid_row2": grid[1],
+                "grid_row3": grid[2],
             }
         return {
             "is_active": "false",
@@ -338,6 +357,9 @@ class AdventPlugin(Takeover, PluginBase):
             "days": "",
             "message": "",
             "confetti": "",
+            "grid_row1": "",
+            "grid_row2": "",
+            "grid_row3": "",
         }
 
     def fetch_data(self) -> PluginResult:

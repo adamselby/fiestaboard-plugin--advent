@@ -1,7 +1,7 @@
 {
   "id": "advent",
   "name": "Advent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A fun Christmas countdown with a full celebration on Dec 25. Nothing to configure, just add and enable.",
   "author": "Adam Selby",
   "repository": "https://github.com/adamselby/fiestaboard-plugin--advent",
@@ -126,57 +126,58 @@
         "group": "advent",
         "max_length": 22,
         "example": "{63}{66}{69}{63}{66}{69}"
+      },
+      "grid_row1": {
+        "description": "8 tiles: green for days elapsed, red for remaining. Use all 3 rows to build the advent grid on a custom page.",
+        "group": "advent",
+        "max_length": 8,
+        "example": "{66}{63}{63}{63}{63}{63}{63}{63}"
+      },
+      "grid_row2": {
+        "description": "7 tiles: green for days elapsed, red for remaining.",
+        "group": "advent",
+        "max_length": 7,
+        "example": "{63}{63}{63}{63}{63}{63}{63}"
+      },
+      "grid_row3": {
+        "description": "8 tiles: green for days elapsed, red for remaining.",
+        "group": "advent",
+        "max_length": 8,
+        "example": "{63}{63}{63}{63}{63}{63}{63}{63}"
       }
     }
   },
   "demo": {
-    "name": "Advent Demo",
+    "name": "Advent Grid",
     "device_type": "flagship",
     "template": [
       "",
-      "{{= IF(advent.is_christmas = \"true\", \"MERRY CHRISTMAS!\", \"CHRISTMAS\") }}",
+      "{{advent.grid_row1}}",
+      "{{advent.grid_row2}}",
+      "{{advent.grid_row3}}",
       "",
-      "{{= IF(advent.is_christmas = \"true\", \"\", \"DEC 25\") }}",
-      "{{= IF(advent.is_christmas = \"true\", \"\", advent.days & \" DAYS\") }}",
       ""
     ],
     "line_metadata": [
-      {
-        "alignment": "center",
-        "wrap": false
-      },
-      {
-        "alignment": "center",
-        "wrap": false
-      },
-      {
-        "alignment": "center",
-        "wrap": false
-      },
-      {
-        "alignment": "center",
-        "wrap": false
-      },
-      {
-        "alignment": "center",
-        "wrap": false
-      },
-      {
-        "alignment": "center",
-        "wrap": false
-      }
+      {"alignment": "center", "wrap": false},
+      {"alignment": "center", "wrap": false},
+      {"alignment": "center", "wrap": false},
+      {"alignment": "center", "wrap": false},
+      {"alignment": "center", "wrap": false},
+      {"alignment": "center", "wrap": false}
     ]
   },
   "teaser": "MERRY CHRISTMAS",
   "previews": [
     {
       "device_type": "flagship",
+      "label": "Dec 1–23",
       "rows": [
         "",
-        "        CHRISTMAS",
+        "       {66}{66}{66}{66}{66}{66}{66}{66}       ",
+        "       {66}{66}{66}{66}{63}{63}{63}        ",
+        "       {63}{63}{63}{63}{63}{63}{63}{63}       ",
         "",
-        "          DEC 25",
-        "         12 DAYS",
         ""
       ]
     },
@@ -194,10 +195,11 @@
     },
     {
       "device_type": "note",
+      "label": "Dec 1–23",
       "rows": [
-        "   CHRISTMAS",
-        "    DEC 25",
-        "    12 DAYS"
+        "   {66}{66}{66}{66}{66}{66}{66}{66}    ",
+        "    {66}{66}{66}{66}{63}{63}{63}    ",
+        "   {63}{63}{63}{63}{63}{63}{63}{63}    "
       ]
     }
   ]
