@@ -320,7 +320,7 @@ class AdventPlugin(Takeover, PluginBase):
         rows = []
         day = 0
         for count in row_counts:
-            row = "".join(
+            row = " ".join(
                 COLORS["green"] if day + i < elapsed else COLORS["red"]
                 for i in range(count)
             )
@@ -341,12 +341,14 @@ class AdventPlugin(Takeover, PluginBase):
                 message = ""
             elapsed = 25 - days
             grid = self._grid_tile_rows(elapsed)
+            width, _ = self._size()
             return {
                 "is_active": "true",
                 "is_christmas": "true" if is_christmas else "false",
                 "days": str(days),
                 "message": message,
-                "confetti": random_confetti(CONFETTI_TILES, CHRISTMAS_PALETTE),
+                "confetti": random_confetti(width, CHRISTMAS_PALETTE),
+                "confetti2": random_confetti(width, CHRISTMAS_PALETTE),
                 "grid_row1": grid[0],
                 "grid_row2": grid[1],
                 "grid_row3": grid[2],
@@ -357,6 +359,7 @@ class AdventPlugin(Takeover, PluginBase):
             "days": "",
             "message": "",
             "confetti": "",
+            "confetti2": "",
             "grid_row1": "",
             "grid_row2": "",
             "grid_row3": "",
@@ -374,15 +377,16 @@ class AdventPlugin(Takeover, PluginBase):
 
     def _advent_grid(self, elapsed: int, width: int, height: int) -> list[str]:
         """Grid of 23 tiles (Dec 1–23). Green = past, red = remaining.
-        Layout: rows of 8, 7, 8 tiles, each centered in the available width.
+        Layout: rows of 8, 7, 8 tiles with spaces between, each centered in the available width.
         """
         row_counts = [8, 7, 8]
         grid_rows = []
         day = 0
         for count in row_counts:
-            pad = (width - count) // 2
-            right_pad = width - count - pad
-            row = "".join(
+            tile_width = 2 * count - 1  # tiles + spaces between each
+            pad = (width - tile_width) // 2
+            right_pad = width - tile_width - pad
+            row = " ".join(
                 COLORS["green"] if day + i < elapsed else COLORS["red"]
                 for i in range(count)
             )
@@ -395,6 +399,13 @@ class AdventPlugin(Takeover, PluginBase):
     def _format_display(self, data: dict[str, Any]) -> list[str]:
         width, height = self._size()
         if data["is_christmas"] == "true":
+            if height <= 3:
+                rows = [
+                    random_confetti(width, CHRISTMAS_PALETTE),
+                    "MERRY CHRISTMAS"[:width].center(width),
+                    random_confetti(width, CHRISTMAS_PALETTE),
+                ]
+                return (rows + [""] * height)[:height]
             return celebration_lines("MERRY CHRISTMAS!", width, height, CHRISTMAS_PALETTE)
         days = int(data["days"])
         if days == 1:

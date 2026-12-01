@@ -122,10 +122,16 @@
         "example": "MERRY CHRISTMAS!"
       },
       "confetti": {
-        "description": "22 red/green/white tiles, reshuffled every refresh. Use LEFT(advent.confetti, n * 4) for fewer tiles.",
+        "description": "15 red/green/white tiles, reshuffled every refresh.",
         "group": "advent",
-        "max_length": 22,
+        "max_length": 15,
         "example": "{63}{66}{69}{63}{66}{69}"
+      },
+      "confetti2": {
+        "description": "A second, independently randomized confetti row — use on a different row from confetti so they don't match.",
+        "group": "advent",
+        "max_length": 15,
+        "example": "{66}{69}{63}{66}{69}{63}"
       },
       "grid_row1": {
         "description": "8 tiles: green for days elapsed, red for remaining. Use all 3 rows to build the advent grid on a custom page.",
@@ -149,19 +155,13 @@
   },
   "demo": {
     "name": "Advent Grid",
-    "device_type": "flagship",
+    "device_type": "note",
     "template": [
-      "",
       "{{advent.grid_row1}}",
       "{{advent.grid_row2}}",
-      "{{advent.grid_row3}}",
-      "",
-      ""
+      "{{advent.grid_row3}}"
     ],
     "line_metadata": [
-      {"alignment": "center", "wrap": false},
-      {"alignment": "center", "wrap": false},
-      {"alignment": "center", "wrap": false},
       {"alignment": "center", "wrap": false},
       {"alignment": "center", "wrap": false},
       {"alignment": "center", "wrap": false}
@@ -170,36 +170,21 @@
   "teaser": "MERRY CHRISTMAS",
   "previews": [
     {
-      "device_type": "flagship",
+      "device_type": "note",
       "label": "Dec 1–23",
       "rows": [
-        "",
-        "       {66}{66}{66}{66}{66}{66}{66}{66}       ",
-        "       {66}{66}{66}{66}{63}{63}{63}        ",
-        "       {63}{63}{63}{63}{63}{63}{63}{63}       ",
-        "",
-        ""
-      ]
-    },
-    {
-      "device_type": "flagship",
-      "label": "Dec 25",
-      "rows": [
-        "{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}",
-        "",
-        "    MERRY CHRISTMAS!",
-        "",
-        "",
-        "{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}"
+        "{66} {66} {66} {66} {66} {63} {63} {63}",
+        "  {66} {66} {66} {66} {63} {63} {63}  ",
+        "{63} {63} {63} {63} {63} {63} {63} {63}"
       ]
     },
     {
       "device_type": "note",
-      "label": "Dec 1–23",
+      "label": "Dec 25",
       "rows": [
-        "   {66}{66}{66}{66}{66}{66}{66}{66}    ",
-        "    {66}{66}{66}{66}{63}{63}{63}    ",
-        "   {63}{63}{63}{63}{63}{63}{63}{63}    "
+        "{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}",
+        " MERRY CHRISTMAS",
+        "{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}"
       ]
     }
   ]
