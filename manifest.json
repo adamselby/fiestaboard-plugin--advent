@@ -134,22 +134,22 @@
         "example": "{66}{69}{63}{66}{69}{63}"
       },
       "grid_row1": {
-        "description": "8 tiles: green for days elapsed, red for remaining. Use all 3 rows to build the advent grid on a custom page.",
+        "description": "8 tiles with spaces between: green for days elapsed, red for remaining. Use all 3 rows to build the advent grid on a custom page.",
         "group": "advent",
-        "max_length": 8,
-        "example": "{66}{63}{63}{63}{63}{63}{63}{63}"
+        "max_length": 15,
+        "example": "{66} {63} {63} {63} {63} {63} {63} {63}"
       },
       "grid_row2": {
-        "description": "7 tiles: green for days elapsed, red for remaining.",
+        "description": "7 tiles with spaces between: green for days elapsed, red for remaining.",
         "group": "advent",
-        "max_length": 7,
-        "example": "{63}{63}{63}{63}{63}{63}{63}"
+        "max_length": 13,
+        "example": "{63} {63} {63} {63} {63} {63} {63}"
       },
       "grid_row3": {
-        "description": "8 tiles: green for days elapsed, red for remaining.",
+        "description": "8 tiles with spaces between: green for days elapsed, red for remaining.",
         "group": "advent",
-        "max_length": 8,
-        "example": "{63}{63}{63}{63}{63}{63}{63}{63}"
+        "max_length": 15,
+        "example": "{63} {63} {63} {63} {63} {63} {63} {63}"
       }
     }
   },
@@ -174,7 +174,7 @@
       "label": "Dec 1–23",
       "rows": [
         "{66} {66} {66} {66} {66} {63} {63} {63}",
-        "  {66} {66} {66} {66} {63} {63} {63}  ",
+        " {66} {66} {66} {66} {63} {63} {63} ",
         "{63} {63} {63} {63} {63} {63} {63} {63}"
       ]
     },
@@ -183,7 +183,7 @@
       "label": "Dec 25",
       "rows": [
         "{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}",
-        " MERRY CHRISTMAS",
+        "MERRY CHRISTMAS",
         "{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}{66}{69}{63}"
       ]
     }
