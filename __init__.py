@@ -354,6 +354,11 @@ class AdventPlugin(Takeover, PluginBase):
             width, _ = self._size()
             days_text = f"{days} {'DAY' if days == 1 else 'DAYS'}"
             hours_text = f"{hours} {'HOUR' if hours == 1 else 'HOURS'}"
+            show_hours = bool(self.config.get("show_hours", True))
+            if show_hours:
+                cr1, cr2, cr3 = "CHRISTMAS", days_text, hours_text
+            else:
+                cr1, cr2, cr3 = "CHRISTMAS", "IS IN", days_text
             return {
                 "is_active": "true",
                 "is_christmas": "true" if is_christmas else "false",
@@ -362,9 +367,9 @@ class AdventPlugin(Takeover, PluginBase):
                 "message": message,
                 "confetti": random_confetti(width, CHRISTMAS_PALETTE),
                 "confetti2": random_confetti(width, CHRISTMAS_PALETTE),
-                "countdown_row1": self._flanked_row("CHRISTMAS", width),
-                "countdown_row2": self._flanked_row(days_text, width),
-                "countdown_row3": self._flanked_row(hours_text, width),
+                "countdown_row1": self._flanked_row(cr1, width),
+                "countdown_row2": self._flanked_row(cr2, width),
+                "countdown_row3": self._flanked_row(cr3, width),
                 "grid_row1": grid[0],
                 "grid_row2": grid[1],
                 "grid_row3": grid[2],
@@ -441,17 +446,14 @@ class AdventPlugin(Takeover, PluginBase):
         hours_text = f"{hours} {'HOUR' if hours == 1 else 'HOURS'}"
         show_hours = bool(self.config.get("show_hours", True))
         if show_hours:
-            rows = [
-                self._flanked_row("CHRISTMAS", width),
-                self._flanked_row(days_text, width),
-                self._flanked_row(hours_text, width),
-            ]
+            cr1, cr2, cr3 = "CHRISTMAS", days_text, hours_text
         else:
-            rows = [
-                random_confetti(width, CHRISTMAS_PALETTE),
-                days_text[:width].center(width),
-                random_confetti(width, CHRISTMAS_PALETTE),
-            ]
+            cr1, cr2, cr3 = "CHRISTMAS", "IS IN", days_text
+        rows = [
+            self._flanked_row(cr1, width),
+            self._flanked_row(cr2, width),
+            self._flanked_row(cr3, width),
+        ]
         return (rows + [""] * height)[:height]
 
 
