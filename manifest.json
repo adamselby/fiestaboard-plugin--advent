@@ -1,7 +1,7 @@
 {
   "id": "advent",
   "name": "Advent",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A fun Christmas countdown with a full celebration on Dec 25. Nothing to configure, just add and enable.",
   "author": "Adam Selby",
   "repository": "https://github.com/adamselby/fiestaboard-plugin--advent",
@@ -154,6 +154,24 @@
         "max_length": 15,
         "example": "{66}{69}{63}{66}{69}{63}"
       },
+      "countdown_row1": {
+        "description": "Flanked row: 2 confetti tiles + CHRISTMAS + 2 confetti tiles. Ready to drop into a template.",
+        "group": "advent",
+        "max_length": 22,
+        "example": "{63}{66}  CHRISTMAS  {66}{63}"
+      },
+      "countdown_row2": {
+        "description": "Flanked row: 2 confetti tiles + X DAYS + 2 confetti tiles.",
+        "group": "advent",
+        "max_length": 22,
+        "example": "{66}{63}   23 DAYS   {63}{66}"
+      },
+      "countdown_row3": {
+        "description": "Flanked row: 2 confetti tiles + X HOURS + 2 confetti tiles.",
+        "group": "advent",
+        "max_length": 22,
+        "example": "{63}{66}   6 HOURS   {66}{63}"
+      },
       "grid_row1": {
         "description": "8 tiles with spaces between: green for days elapsed, red for remaining. Use all 3 rows to build the advent grid on a custom page.",
         "group": "advent",
@@ -178,14 +196,14 @@
     "name": "Advent Countdown",
     "device_type": "note",
     "template": [
-      "{{advent.confetti}}",
-      "  CHRISTMAS",
-      "{{advent.confetti2}}"
+      "{{advent.countdown_row1}}",
+      "{{advent.countdown_row2}}",
+      "{{advent.countdown_row3}}"
     ],
     "line_metadata": [
-      {"alignment": "center", "wrap": false},
-      {"alignment": "center", "wrap": false},
-      {"alignment": "center", "wrap": false}
+      {"alignment": "left", "wrap": false},
+      {"alignment": "left", "wrap": false},
+      {"alignment": "left", "wrap": false}
     ]
   },
   "teaser": "MERRY CHRISTMAS",

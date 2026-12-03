@@ -352,6 +352,8 @@ class AdventPlugin(Takeover, PluginBase):
             elapsed = 25 - days
             grid = self._grid_tile_rows(elapsed)
             width, _ = self._size()
+            days_text = f"{days} {'DAY' if days == 1 else 'DAYS'}"
+            hours_text = f"{hours} {'HOUR' if hours == 1 else 'HOURS'}"
             return {
                 "is_active": "true",
                 "is_christmas": "true" if is_christmas else "false",
@@ -360,6 +362,9 @@ class AdventPlugin(Takeover, PluginBase):
                 "message": message,
                 "confetti": random_confetti(width, CHRISTMAS_PALETTE),
                 "confetti2": random_confetti(width, CHRISTMAS_PALETTE),
+                "countdown_row1": self._flanked_row("CHRISTMAS", width),
+                "countdown_row2": self._flanked_row(days_text, width),
+                "countdown_row3": self._flanked_row(hours_text, width),
                 "grid_row1": grid[0],
                 "grid_row2": grid[1],
                 "grid_row3": grid[2],
@@ -372,6 +377,9 @@ class AdventPlugin(Takeover, PluginBase):
             "message": "",
             "confetti": "",
             "confetti2": "",
+            "countdown_row1": "",
+            "countdown_row2": "",
+            "countdown_row3": "",
             "grid_row1": "",
             "grid_row2": "",
             "grid_row3": "",
