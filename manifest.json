@@ -1,7 +1,7 @@
 {
   "id": "advent",
   "name": "Advent",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A fun Christmas countdown with a full celebration on Dec 25. Nothing to configure, just add and enable.",
   "author": "Adam Selby",
   "repository": "https://github.com/adamselby/fiestaboard-plugin--advent",
@@ -79,6 +79,20 @@
         "minimum": 1,
         "maximum": 99
       },
+      "display_style": {
+        "type": "string",
+        "title": "Display Style",
+        "description": "Countdown: flanked rows showing days and hours. Grid: colored tile grid.",
+        "enum": ["countdown", "grid"],
+        "enumNames": ["Countdown", "Grid"],
+        "default": "countdown"
+      },
+      "show_hours": {
+        "type": "boolean",
+        "title": "Show Hours",
+        "description": "In countdown style: show CHRISTMAS / X DAYS / X HOURS. When off: confetti / X DAYS / confetti.",
+        "default": true
+      },
       "refresh_seconds": {
         "type": "integer",
         "title": "Refresh Interval (seconds)",
@@ -113,6 +127,13 @@
         "group": "advent",
         "max_length": 2,
         "example": "12",
+        "type": "number"
+      },
+      "hours": {
+        "description": "Hours remaining within the current partial day (0–23)",
+        "group": "advent",
+        "max_length": 2,
+        "example": "6",
         "type": "number"
       },
       "message": {
@@ -154,12 +175,12 @@
     }
   },
   "demo": {
-    "name": "Advent Grid",
+    "name": "Advent Countdown",
     "device_type": "note",
     "template": [
-      "{{advent.grid_row1}}",
-      "{{advent.grid_row2}}",
-      "{{advent.grid_row3}}"
+      "{{advent.confetti}}",
+      "  CHRISTMAS",
+      "{{advent.confetti2}}"
     ],
     "line_metadata": [
       {"alignment": "center", "wrap": false},

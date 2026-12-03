@@ -328,10 +328,20 @@ class AdventPlugin(Takeover, PluginBase):
             day += count
         return rows
 
-    def compute(self, today: date) -> dict[str, Any]:
+    def _flanked_row(self, text: str, width: int) -> str:
+        """2 confetti tiles on each side, text centered in the remaining space."""
+        side = 2
+        inner = width - 2 * side
+        text_part = text[:inner].center(inner)
+        return random_confetti(side, CHRISTMAS_PALETTE) + text_part + random_confetti(side, CHRISTMAS_PALETTE)
+
+    def compute(self, now: datetime) -> dict[str, Any]:
+        today = now.date()
         if today.month == 12 and 1 <= today.day <= 25:
-            christmas = date(today.year, 12, 25)
-            days = (christmas - today).days
+            christmas = datetime(today.year, 12, 25, 0, 0, 0, tzinfo=now.tzinfo)
+            remaining = christmas - now
+            days = max(remaining.days, 0)
+            hours = remaining.seconds // 3600 if remaining.total_seconds() > 0 else 0
             is_christmas = today.day == 25
             if is_christmas:
                 message = "MERRY CHRISTMAS!"
@@ -346,6 +356,7 @@ class AdventPlugin(Takeover, PluginBase):
                 "is_active": "true",
                 "is_christmas": "true" if is_christmas else "false",
                 "days": str(days),
+                "hours": str(hours),
                 "message": message,
                 "confetti": random_confetti(width, CHRISTMAS_PALETTE),
                 "confetti2": random_confetti(width, CHRISTMAS_PALETTE),
@@ -357,6 +368,7 @@ class AdventPlugin(Takeover, PluginBase):
             "is_active": "false",
             "is_christmas": "false",
             "days": "",
+            "hours": "",
             "message": "",
             "confetti": "",
             "confetti2": "",
@@ -367,7 +379,7 @@ class AdventPlugin(Takeover, PluginBase):
 
     def fetch_data(self) -> PluginResult:
         try:
-            data = self.compute(self._now().date())
+            data = self.compute(self._now())
             if data["is_active"] != "true":
                 return PluginResult(available=False, error="Outside Dec 1–25")
             return PluginResult(available=True, data=data, formatted_lines=self._format_display(data))
@@ -410,10 +422,29 @@ class AdventPlugin(Takeover, PluginBase):
         days = int(data["days"])
         if days == 1:
             return celebration_lines("IT'S CHRISTMAS EVE", width, height, CHRISTMAS_PALETTE)
-        # Dec 1–23: advent grid
-        # elapsed = today.day = tiles to show green (Dec 1 → 1 green, Dec 23 → 23 green)
-        elapsed = 25 - days
-        return self._advent_grid(elapsed, width, height)
+        # Dec 1–23: style determined by display_style setting
+        style = str(self.config.get("display_style") or "countdown")
+        if style == "grid":
+            elapsed = 25 - days
+            return self._advent_grid(elapsed, width, height)
+        # Countdown styles
+        days_text = f"{days} {'DAY' if days == 1 else 'DAYS'}"
+        hours = int(data.get("hours") or 0)
+        hours_text = f"{hours} {'HOUR' if hours == 1 else 'HOURS'}"
+        show_hours = bool(self.config.get("show_hours", True))
+        if show_hours:
+            rows = [
+                self._flanked_row("CHRISTMAS", width),
+                self._flanked_row(days_text, width),
+                self._flanked_row(hours_text, width),
+            ]
+        else:
+            rows = [
+                random_confetti(width, CHRISTMAS_PALETTE),
+                days_text[:width].center(width),
+                random_confetti(width, CHRISTMAS_PALETTE),
+            ]
+        return (rows + [""] * height)[:height]
 
 
 Plugin = AdventPlugin
