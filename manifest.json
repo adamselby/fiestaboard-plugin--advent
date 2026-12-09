@@ -1,7 +1,7 @@
 {
   "id": "advent",
   "name": "Advent",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A fun Christmas countdown with a full celebration on Dec 25. Nothing to configure, just add and enable.",
   "author": "Adam Selby",
   "repository": "https://github.com/adamselby/fiestaboard-plugin--advent",
@@ -96,7 +96,7 @@
       "refresh_seconds": {
         "type": "integer",
         "title": "Refresh Interval (seconds)",
-        "description": "How often to recompute (and reshuffle Christmas confetti). The date rolls over within this long of midnight.",
+        "description": "How often to recompute days/hours. Confetti reshuffles on its own random schedule (every 20–50 minutes) so board updates aren't predictable.",
         "default": 300,
         "minimum": 60,
         "maximum": 3600

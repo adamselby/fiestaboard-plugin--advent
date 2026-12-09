@@ -281,6 +281,9 @@ class AdventPlugin(Takeover, PluginBase):
     ACTIVE_FLAG = "is_active"
     DEFAULT_PRIORITY = 50
 
+    _confetti_next: datetime | None = None
+    _cached_randoms: dict[str, str] = {}
+
     @property
     def plugin_id(self) -> str:
         return "advent"
@@ -328,30 +331,61 @@ class AdventPlugin(Takeover, PluginBase):
             day += count
         return rows
 
-    def _flanked_row(self, text: str, width: int) -> str:
-        """2 confetti tiles on each side, text centered in the remaining space."""
+    def _refresh_randoms_if_needed(self, width: int, now: datetime) -> None:
+        """Regenerate random visual parts on a jittered schedule (20–50 min)."""
+        if self._confetti_next is not None and now < self._confetti_next:
+            return
+        self._cached_randoms = {
+            "confetti": random_confetti(width, CHRISTMAS_PALETTE),
+            "confetti2": random_confetti(width, CHRISTMAS_PALETTE),
+            "cr1_L": random_confetti(2, CHRISTMAS_PALETTE),
+            "cr1_R": random_confetti(2, CHRISTMAS_PALETTE),
+            "cr2_L": random_confetti(2, CHRISTMAS_PALETTE),
+            "cr2_R": random_confetti(2, CHRISTMAS_PALETTE),
+            "cr3_L": random_confetti(2, CHRISTMAS_PALETTE),
+            "cr3_R": random_confetti(2, CHRISTMAS_PALETTE),
+            "xmas_top": random_confetti(width, CHRISTMAS_PALETTE),
+            "xmas_bot": random_confetti(width, CHRISTMAS_PALETTE),
+        }
+        self._confetti_next = now + timedelta(minutes=random.randint(20, 50))
+
+    def _flanked_row(self, text: str, width: int, left_key: str = "", right_key: str = "") -> str:
+        """2 confetti tiles on each side, text centered in the remaining space.
+        Uses cached random sides when keys are provided."""
         side = 2
         inner = width - 2 * side
         text_part = text[:inner].center(inner)
-        return random_confetti(side, CHRISTMAS_PALETTE) + text_part + random_confetti(side, CHRISTMAS_PALETTE)
+        left = self._cached_randoms.get(left_key) or random_confetti(side, CHRISTMAS_PALETTE)
+        right = self._cached_randoms.get(right_key) or random_confetti(side, CHRISTMAS_PALETTE)
+        return left + text_part + right
 
     def compute(self, now: datetime) -> dict[str, Any]:
         today = now.date()
         if today.month == 12 and 1 <= today.day <= 25:
-            christmas = datetime(today.year, 12, 25, 0, 0, 0, tzinfo=now.tzinfo)
-            remaining = christmas - now
-            days = max(remaining.days, 0)
+            christmas_dt = datetime(today.year, 12, 25, 0, 0, 0, tzinfo=now.tzinfo)
+            remaining = christmas_dt - now
             hours = remaining.seconds // 3600 if remaining.total_seconds() > 0 else 0
             is_christmas = today.day == 25
+            is_christmas_eve = today.day == 24
+            # days: inclusive count (Dec 8 → 18, Dec 24 → 1, Dec 25 → 0)
+            days_raw = (christmas_dt.date() - today).days
+            if is_christmas:
+                days = 0
+            elif is_christmas_eve:
+                days = 1
+            else:
+                days = days_raw + 1
+            # elapsed: how many Dec tiles have passed including today (Dec 1→1, Dec 8→8)
+            elapsed = today.day
             if is_christmas:
                 message = "MERRY CHRISTMAS!"
-            elif days == 1:
+            elif is_christmas_eve:
                 message = "IT'S CHRISTMAS EVE"
             else:
                 message = ""
-            elapsed = 25 - days
             grid = self._grid_tile_rows(elapsed)
             width, _ = self._size()
+            self._refresh_randoms_if_needed(width, now)
             days_text = f"{days} {'DAY' if days == 1 else 'DAYS'}"
             hours_text = f"{hours} {'HOUR' if hours == 1 else 'HOURS'}"
             show_hours = bool(self.config.get("show_hours", True))
@@ -363,13 +397,14 @@ class AdventPlugin(Takeover, PluginBase):
                 "is_active": "true",
                 "is_christmas": "true" if is_christmas else "false",
                 "days": str(days),
+                "elapsed": str(elapsed),
                 "hours": str(hours),
                 "message": message,
-                "confetti": random_confetti(width, CHRISTMAS_PALETTE),
-                "confetti2": random_confetti(width, CHRISTMAS_PALETTE),
-                "countdown_row1": self._flanked_row(cr1, width),
-                "countdown_row2": self._flanked_row(cr2, width),
-                "countdown_row3": self._flanked_row(cr3, width),
+                "confetti": self._cached_randoms.get("confetti", ""),
+                "confetti2": self._cached_randoms.get("confetti2", ""),
+                "countdown_row1": self._flanked_row(cr1, width, "cr1_L", "cr1_R"),
+                "countdown_row2": self._flanked_row(cr2, width, "cr2_L", "cr2_R"),
+                "countdown_row3": self._flanked_row(cr3, width, "cr3_L", "cr3_R"),
                 "grid_row1": grid[0],
                 "grid_row2": grid[1],
                 "grid_row3": grid[2],
@@ -378,6 +413,7 @@ class AdventPlugin(Takeover, PluginBase):
             "is_active": "false",
             "is_christmas": "false",
             "days": "",
+            "elapsed": "",
             "hours": "",
             "message": "",
             "confetti": "",
@@ -426,9 +462,9 @@ class AdventPlugin(Takeover, PluginBase):
         if data["is_christmas"] == "true":
             if height <= 3:
                 rows = [
-                    random_confetti(width, CHRISTMAS_PALETTE),
+                    self._cached_randoms.get("xmas_top") or random_confetti(width, CHRISTMAS_PALETTE),
                     "MERRY CHRISTMAS"[:width].center(width),
-                    random_confetti(width, CHRISTMAS_PALETTE),
+                    self._cached_randoms.get("xmas_bot") or random_confetti(width, CHRISTMAS_PALETTE),
                 ]
                 return (rows + [""] * height)[:height]
             return celebration_lines("MERRY CHRISTMAS!", width, height, CHRISTMAS_PALETTE)
@@ -438,7 +474,7 @@ class AdventPlugin(Takeover, PluginBase):
         # Dec 1–23: style determined by display_style setting
         style = str(self.config.get("display_style") or "countdown")
         if style == "grid":
-            elapsed = 25 - days
+            elapsed = int(data.get("elapsed") or 0)
             return self._advent_grid(elapsed, width, height)
         # Countdown styles
         days_text = f"{days} {'DAY' if days == 1 else 'DAYS'}"
