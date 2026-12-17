@@ -367,14 +367,8 @@ class AdventPlugin(Takeover, PluginBase):
             hours = remaining.seconds // 3600 if remaining.total_seconds() > 0 else 0
             is_christmas = today.day == 25
             is_christmas_eve = today.day == 24
-            # days: inclusive count (Dec 8 → 18, Dec 24 → 1, Dec 25 → 0)
-            days_raw = (christmas_dt.date() - today).days
-            if is_christmas:
-                days = 0
-            elif is_christmas_eve:
-                days = 1
-            else:
-                days = days_raw + 1
+            # days until Christmas: exclusive count (Dec 16 → 9, Dec 24 → 1, Dec 25 → 0)
+            days = (christmas_dt.date() - today).days
             # elapsed: how many Dec tiles have passed including today (Dec 1→1, Dec 8→8)
             elapsed = today.day
             if is_christmas:
@@ -389,13 +383,18 @@ class AdventPlugin(Takeover, PluginBase):
             days_text = f"{days} {'DAY' if days == 1 else 'DAYS'}"
             hours_text = f"{hours} {'HOUR' if hours == 1 else 'HOURS'}"
             show_hours = bool(self.config.get("show_hours", True))
-            if show_hours:
+            # Christmas Eve final stretch: within 6 hours, switch to hourly countdown
+            eve_final = is_christmas_eve and hours <= 6
+            if eve_final:
+                cr1, cr2, cr3 = "CHRISTMAS", "IS IN", hours_text
+            elif show_hours:
                 cr1, cr2, cr3 = "CHRISTMAS", days_text, hours_text
             else:
                 cr1, cr2, cr3 = "CHRISTMAS", "IS IN", days_text
             return {
                 "is_active": "true",
                 "is_christmas": "true" if is_christmas else "false",
+                "is_christmas_eve": "true" if is_christmas_eve else "false",
                 "days": str(days),
                 "elapsed": str(elapsed),
                 "hours": str(hours),
@@ -412,6 +411,7 @@ class AdventPlugin(Takeover, PluginBase):
         return {
             "is_active": "false",
             "is_christmas": "false",
+            "is_christmas_eve": "false",
             "days": "",
             "elapsed": "",
             "hours": "",
@@ -469,7 +469,16 @@ class AdventPlugin(Takeover, PluginBase):
                 return (rows + [""] * height)[:height]
             return celebration_lines("MERRY CHRISTMAS!", width, height, CHRISTMAS_PALETTE)
         days = int(data["days"])
+        hours = int(data.get("hours") or 0)
         if days == 1:
+            if hours <= 6:
+                # Final stretch: show hourly countdown
+                rows = [
+                    self._flanked_row("CHRISTMAS", width, "cr1_L", "cr1_R"),
+                    self._flanked_row("IS IN", width, "cr2_L", "cr2_R"),
+                    self._flanked_row(f"{hours} {'HOUR' if hours == 1 else 'HOURS'}", width, "cr3_L", "cr3_R"),
+                ]
+                return (rows + [""] * height)[:height]
             return celebration_lines("IT'S CHRISTMAS EVE", width, height, CHRISTMAS_PALETTE)
         # Dec 1–23: style determined by display_style setting
         style = str(self.config.get("display_style") or "countdown")
